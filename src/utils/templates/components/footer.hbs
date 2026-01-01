@@ -1,0 +1,13 @@
+{{!-- PDF Footer Component --}}
+<div class="footer">
+    <div>Autorizado mediante Resolución de Superintendencia Nº 097-2012/SUNAT</div>
+    <div>Representación impresa del Comprobante de Pago Electrónico</div>
+    {{#if codigoHash}}
+    <div class="hash-section">
+        <strong>HASH CDR:</strong> {{codigoHash}}
+    </div>
+    {{/if}}
+    <div class="hash-section">
+        Consulte su comprobante en: https://www.sunat.gob.pe
+    </div>
+</div>

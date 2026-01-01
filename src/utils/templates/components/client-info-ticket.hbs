@@ -1,0 +1,19 @@
+{{!-- A4 Client Info Section --}}
+<div class="client-info">
+    <div>
+        <p>
+            <b>{{documentTypeLabel}}:</b> {{customer.documentNumber}}<br>
+            <b>CLIENTE:</b> {{customer.name}}<br>
+            {{#if customer.address}}
+            <b>DIRECCIÓN:</b> {{customer.address}}
+            {{/if}}
+        </p>
+    </div>
+    <div>
+        <p>
+            <b>FECHA EMISIÓN:</b> {{fechaEmision}}<br>
+            <b>FECHA VENCIMIENTO:</b> {{#if fechaVencimiento}}{{fechaVencimiento}}{{else}}-{{/if}}<br>
+            <b>MONEDA:</b> {{#if currencyName}}{{currencyName}}{{else}}SOLES{{/if}}
+        </p>
+    </div>
+</div>

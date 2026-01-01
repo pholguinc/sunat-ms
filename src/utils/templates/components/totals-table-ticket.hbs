@@ -1,0 +1,37 @@
+<!-- TOTALS -->
+<div class="totals-section dashed-top">
+    <div class="total-row">
+        <span class="text-bold">Total Ope. Gravadas</span>
+        <span>{{currencySymbol}} {{mtoOperGravadas}}</span>
+    </div>
+    <div class="total-row">
+        <span class="text-bold">Total Ope. Inafectadas</span>
+        <span>{{currencySymbol}} {{mtoOperInafectas}}</span>
+    </div>
+    <div class="total-row">
+        <span class="text-bold">Total Ope. Exoneradas</span>
+        <span>{{currencySymbol}} {{mtoOperExoneradas}}</span>
+    </div>
+    <div class="total-row">
+        <span class="text-bold">Total Descuentos</span>
+        <span>{{currencySymbol}} 0.00</span>
+    </div>
+    <div class="total-row">
+        <span class="text-bold">Total IGV</span>
+        <span>{{currencySymbol}} {{mtoIgv}}</span>
+    </div>
+    <div class="total-row">
+        <span class="text-bold">Total ISC</span>
+        <span>{{currencySymbol}} 0.00</span>
+    </div>
+
+    <div class="total-row total-final">
+        <span>TOTAL A PAGAR</span>
+        <span>{{currencySymbol}} {{mtoImpVenta}}</span>
+    </div>
+</div>
+
+<!-- AMOUNT IN LETTERS -->
+<div class="son-box uppercase">
+    SON: {{totalEnLetras}}
+</div>

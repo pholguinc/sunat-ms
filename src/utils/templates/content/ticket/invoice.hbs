@@ -1,0 +1,40 @@
+{{!-- Ticket Invoice Body Content --}}
+<div class="container">
+    <!-- HEADER -->
+    {{> header-ticket}}
+
+    <!-- DOCUMENT TYPE -->
+    <div class="doc-title text-center text-bold dashed-top dashed-bottom uppercase">
+        {{documentType}}
+    </div>
+
+    <!-- DOCUMENT NUMBER -->
+    <div class="doc-number text-center text-bold dashed-bottom">
+        {{documentNumber}}
+    </div>
+
+    <!-- CLIENTE -->
+    {{> client-info-ticket}}
+
+    <!-- ITEMS -->
+    {{> items-table-ticket}}
+
+    <!-- TOTALS -->
+    {{> totals-table-ticket}}
+
+
+
+    <!-- FOOTER -->
+    {{> footer-ticket}}
+
+
+    <div class="dashed-top dashed-bottom account-bank">
+
+        {{> payment-methods-ticket}}
+
+        {{> additional-contacts-ticket}}
+
+        {{> thanks-message-ticket}}
+
+    </div>
+</div>

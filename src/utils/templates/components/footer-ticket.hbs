@@ -1,0 +1,19 @@
+{{!-- Ticket Footer Component --}}
+<div class="footer dashed-top" style="padding-top: 8px;">
+    {{#if qrCode}}
+    <img src="{{qrCode}}" class="qr-code">
+    {{/if}}
+
+    {{#if codigoHash}}
+    <div class="text-center" style="font-size:8px; margin-top:2px;">
+        Hash: {{codigoHash}}
+    </div>
+    {{/if}}
+
+    <div class="text-center dashed-top" style="padding-top: 8px; margin-top: 8px; margin-bottom: 5px;">
+        Representación impresa del Comprobante Electrónico<br>
+        Consulte en www.sunat.gob.pe
+        <strong>CONDICIÓN DE PAGO:</strong> CONTADO
+    </div>
+
+</div>

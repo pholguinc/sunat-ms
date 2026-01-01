@@ -1,0 +1,279 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CurrencyTypeEnum {
+  PEN
+  USD
+}
+
+enum PaymentTermEnum {
+  Contado
+  Credito
+}
+
+model ReceiptType {
+  id               String            @id @default(uuid())
+  name             String
+  code             String            @unique
+  isActive         Boolean           @default(true)
+  documentSeries   DocumentSeries[]
+  invoiceDocuments InvoiceDocument[]
+
+  @@map("receipt_types")
+}
+
+model Company {
+  id                               String  @id @default(uuid()) // Identificador único
+  razonSocial                      String // Razón social
+  numeroDocumento                  String  @unique // Número de RUC
+  nombreComercial                  String  @unique // Nombre comercial
+  estado                           String // Estado del contribuyente
+  condicion                        String // Condición SUNAT
+  domicilioFiscal                  String // Dirección fiscal
+  ubigeo                           String // Código ubigeo
+  provincia                        String // Provincia
+  distrito                         String // Distrito
+  departamento                     String // Departamento
+  tipoVia                          String // Tipo de vía
+  nombreVia                        String // Nombre de la vía o calle
+  codigoZona                       String // Código de zona
+  tipoZona                         String // Tipo de zona
+  interior                         String // Interior o número de oficina
+  lote                             String // Lote
+  esAgenteRetencion                Boolean @default(false) // ¿Es agente de retención?
+  esBuenContribuyente              Boolean @default(false) // ¿Es buen contribuyente?
+  localesAnexos                    String // Locales anexos
+  tipoContribuyente                String // Tipo de contribuyente
+  actividadEconomica               String // Actividad económica principal
+  numeroEmpleados                  String // Número de empleados
+  tipoFacturacion                  String // Tipo de facturación
+  tipoContabilidad                 String // Tipo de contabilidad
+  comercioExterior                 String // Comercio exterior
+  igv                              Decimal @db.Decimal(10, 2) // IGV (%)
+  tipoCambio                       Decimal @db.Decimal(10, 4) // Tipo de cambio
+  correo                           String // Correo electrónico
+  telefono                         String // Teléfono
+  certificado                      String // Certificado digital (.pfx)
+  claveCertificado                 String // Contraseña del certificado
+  usuarioSecundarioProduccion      String // Usuario secundario de producción (SUNAT)
+  claveUsuarioSecundarioProduccion String // Contraseña usuario secundario
+  esProduccion                     Boolean @default(false) // ¿Está en entorno de producción?
+
+  createdAt DateTime  @default(now()) // Fecha de creación
+  updatedAt DateTime? // Fecha de actualización
+
+  invoices Invoice[] // Relación con facturas
+  Branch   Branch[]
+
+  @@map("companies") // Nombre real de la tabla en PostgreSQL
+}
+
+model Branch {
+  id        String           @id @default(uuid())
+  name      String           @unique
+  address   String
+  phone     String
+  email     String
+  company   Company          @relation(fields: [companyId], references: [id])
+  companyId String
+  isActive  Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  updatedAt DateTime?
+  series    DocumentSeries[]
+  invoices  Invoice[]
+
+  @@map("branches")
+}
+
+model Currency {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  symbol   String
+  isActive Boolean @default(true)
+
+  @@map("currencies")
+}
+
+model Customer {
+  id             String    @id @default(uuid())
+  documentType   String // 1: DNI, 6: RUC, etc.
+  documentNumber String // DNI/RUC number
+  name           String // Razón social o nombre
+  address        String?
+  email          String?
+  ubigeo         String?
+  invoices       Invoice[]
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime? @updatedAt
+
+  @@unique([documentType, documentNumber])
+  @@map("customers")
+}
+
+model DocumentSeries {
+  id               String            @id @default(uuid())
+  branch           Branch            @relation(fields: [branchId], references: [id])
+  branchId         String
+  receiptType      ReceiptType       @relation(fields: [receiptTypeId], references: [id])
+  receiptTypeId    String
+  serie            String
+  correlative      Int
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime?
+  invoiceDocuments InvoiceDocument[]
+
+  @@unique([branchId, receiptTypeId, serie], name: "unique_branch_serie_type")
+  @@map("document_series")
+}
+
+model Invoice {
+  id         String   @id @default(uuid())
+  company    Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId  String
+  branch     Branch   @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  branchId   String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  customerId String
+
+  // Identificación del documento
+  tipoDocumento String @default("01") // 01: Factura
+
+  // Fechas
+  fechaEmision     DateTime  @db.Date
+  fechaVencimiento DateTime? @db.Date
+
+  // Configuración
+  ublVersion    String @default("2.1")
+  tipoOperacion String @default("0101")
+  moneda        String @default("PEN") // PEN, USD
+
+  // Forma de pago
+  formaPagoTipo   String @default("Contado") // Contado, Credito
+  formaPagoCuotas Json? // Para crédito
+
+  // Montos
+  valorVenta         Decimal @default(0) @db.Decimal(12, 2)
+  mtoOperGravadas    Decimal @default(0) @db.Decimal(12, 2)
+  mtoOperExoneradas  Decimal @default(0) @db.Decimal(12, 2)
+  mtoOperInafectas   Decimal @default(0) @db.Decimal(12, 2)
+  mtoOperExportacion Decimal @default(0) @db.Decimal(12, 2)
+  mtoOperGratuitas   Decimal @default(0) @db.Decimal(12, 2)
+  mtoIgvGratuitas    Decimal @default(0) @db.Decimal(10, 2)
+  mtoIgv             Decimal @default(0) @db.Decimal(12, 2)
+  mtoIsc             Decimal @default(0) @db.Decimal(12, 2)
+  mtoIcbper          Decimal @default(0) @db.Decimal(12, 2)
+  mtoOtrosTributos   Decimal @default(0) @db.Decimal(12, 2)
+  mtoDetraccion      Decimal @default(0) @db.Decimal(12, 2)
+  mtoPercepcion      Decimal @default(0) @db.Decimal(12, 2)
+  mtoRetencion       Decimal @default(0) @db.Decimal(12, 2)
+  totalImpuestos     Decimal @default(0) @db.Decimal(12, 2)
+  subTotal           Decimal @default(0) @db.Decimal(12, 2)
+  mtoImpVenta        Decimal @default(0) @db.Decimal(12, 2)
+  mtoAnticipos       Decimal @default(0) @db.Decimal(12, 2)
+
+  // Detalles y configuraciones
+  detalles               Json // Items de la factura
+  leyendas               Json?
+  guias                  Json? // Guías relacionadas
+  documentosRelacionados Json? // Facturas relacionadas, anticipos, etc.
+  detraccion             Json? // Información de detracción
+  percepcion             Json? // Información de percepción
+  retencion              Json? // Información de retención
+
+  // Estado SUNAT
+  estadoSunat    String  @default("PENDIENTE") // PENDIENTE, ENVIADO, ACEPTADO, RECHAZADO
+  respuestaSunat String? @db.Text
+  codigoHash     String?
+  serie          String?
+  correlative    Int?
+
+  // Auditoría
+  usuarioCreacion String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime? @updatedAt
+
+  invoiceDocuments InvoiceDocument[]
+  invoiceFees      InvoiceFee[]
+
+  @@index([companyId, branchId])
+  @@index([fechaEmision])
+  @@index([estadoSunat])
+  @@map("invoices")
+}
+
+model InvoiceDocument {
+  id               String          @id @default(uuid())
+  invoice          Invoice         @relation(fields: [invoiceId], references: [id])
+  invoiceId        String
+  receiptType      ReceiptType     @relation(fields: [receiptTypeId], references: [id])
+  receiptTypeId    String
+  documentSeries   DocumentSeries? @relation(fields: [documentSeriesId], references: [id])
+  documentSeriesId String?
+  xml              String          @db.Text
+  cdr              String          @db.Text
+
+  @@map("invoice_documents")
+}
+
+model InvoiceFee {
+  id             String   @id @default(uuid())
+  invoice        Invoice  @relation(fields: [invoiceId], references: [id])
+  invoiceId      String
+  number         String
+  amount         Decimal  @db.Decimal(15, 2)
+  expirationDate DateTime
+  status         String
+
+  @@map("invoice_fees")
+}
+
+model User {
+  id        String    @id @default(uuid())
+  username  String    @unique
+  password  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+
+  @@map("users")
+}
+
+model TypeAffection {
+  id          String    @id @default(uuid())
+  description String
+  letter      String
+  code        String    @unique
+  name        String
+  type        String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime?
+
+  @@map("type_affection")
+}
+
+enum DocumentType {
+  FACTURA
+  BOLETA
+  NOTA_CREDITO
+  NOTA_DEBITO
+}
+
+enum SunatStatus {
+  PENDIENTE
+  ENVIADO
+  ACEPTADO
+  RECHAZADO
+  ERROR
+}

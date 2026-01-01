@@ -1,0 +1,15 @@
+model InvoiceDocument {
+  id               String          @id @default(uuid())
+  invoice          Invoice         @relation(fields: [invoiceId], references: [id])
+  invoiceId        String
+  receiptType      ReceiptType     @relation(fields: [receiptTypeId], references: [id])
+  receiptTypeId    String
+  documentSeries   DocumentSeries? @relation(fields: [documentSeriesId], references: [id])
+  documentSeriesId String?
+  correlativeUsed  Int // El correlativo específico usado
+  details          Json
+  xml              String          @db.Text
+  cdr              String          @db.Text
+
+  @@map("invoice_documents")
+}

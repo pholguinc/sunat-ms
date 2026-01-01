@@ -1,0 +1,21 @@
+<!-- ITEMS -->
+<table class="items-table">
+    <thead>
+        <tr>
+            <th class="col-cant">CANT</th>
+            <th class="col-desc">DESCRIPCIÓN</th>
+            <th class="col-pu">P.U.</th>
+            <th class="col-total">TOTAL</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each items}}
+        <tr>
+            <td class="col-cant">{{this.cantidad}}</td>
+            <td class="col-desc">{{this.descripcion}}</td>
+            <td class="col-pu">{{this.precioUnitario}}</td>
+            <td class="col-total">{{this.total}}</td>
+        </tr>
+        {{/each}}
+    </tbody>
+</table>

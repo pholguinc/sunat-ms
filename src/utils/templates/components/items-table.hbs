@@ -1,0 +1,23 @@
+{{!-- A4 Items Table Component --}}
+<table class="items-table">
+    <thead>
+        <tr>
+            <th>CANT.</th>
+            <th>DESCRIPCIÓN</th>
+            <th>UNIDAD</th>
+            <th>P. UNIT.</th>
+            <th>TOTAL</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{#each items}}
+        <tr>
+            <td>{{this.cantidad}}</td>
+            <td>{{this.descripcion}}</td>
+            <td>{{this.unidad}}</td>
+            <td>{{this.precioUnitario}}</td>
+            <td>{{this.total}}</td>
+        </tr>
+        {{/each}}
+    </tbody>
+</table>

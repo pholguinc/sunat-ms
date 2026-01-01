@@ -1,0 +1,14 @@
+{{!-- Ticket Header Component --}}
+<div class="header">
+    {{#if logo}}
+    <img src="{{logo}}" alt="Logo" class="logo">
+    {{/if}}
+
+    <div class="company-name uppercase">{{company.razonSocial}}</div>
+    <div class="company-info text-bold">RUC: {{company.numeroDocumento}}</div>
+    <div class="company-info">
+        {{company.domicilioFiscal}}<br>
+        {{#if company.email}}Correo: {{company.email}}<br>{{/if}}
+        Web: https://techsolutions.com
+    </div>
+</div>

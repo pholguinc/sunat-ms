@@ -1,0 +1,34 @@
+{{!-- A4 Header Component --}}
+<div class="header">
+    <div class="logo-section">
+        {{#if logo}}
+        <img src="{{logo}}" alt="Logo Empresa" class="logo-img">
+        {{/if}}
+    </div>
+
+    <div class="company-section">
+        <div class="company-name">{{company.razonSocial}}</div>
+        <div class="company-details">
+            {{#if company.domicilioFiscal}}
+            {{company.domicilioFiscal}}<br>
+            {{/if}}
+            {{#if company.distrito}}
+            {{company.distrito}}, {{company.provincia}}<br>
+            {{/if}}
+            {{#if company.telefono}}
+            TELÉFONO: {{company.telefono}}<br>
+            {{/if}}
+            {{#if company.email}}
+            EMAIL: {{company.email}}<br>
+            {{/if}}
+        </div>
+    </div>
+
+    <div class="document-section">
+        <div class="factura-box">
+            <p><b>RUC {{company.numeroDocumento}}</b></p>
+            <p><b>{{documentType}}</b></p>
+            <p><b>{{documentNumber}}</b></p>
+        </div>
+    </div>
+</div>

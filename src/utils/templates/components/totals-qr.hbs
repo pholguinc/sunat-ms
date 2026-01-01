@@ -1,0 +1,47 @@
+{{!-- PDF Totals with QR Component --}}
+<table class="totals-table">
+    <tr>
+        <td rowspan="7" style="width: 60%;">
+            <div class="qr-info-container" style="margin-top: 10px;">
+                <div class="qr-section">
+                    {{#if qrCode}}
+                    <img src="{{qrCode}}" alt="Código QR">
+                    {{/if}}
+                </div>
+                <div class="info-footer">
+                    <b>FECHA EMISIÓN:</b> {{fechaEmision}}<br>
+                    <b>CONDICIÓN DE PAGO:</b> {{#if paymentTerm}}{{paymentTerm}}{{else}}CONTADO{{/if}}<br>
+                    {{#if codigoHash}}
+                    <b>HASH:</b> {{codigoHash}}<br>
+                    {{/if}}
+                </div>
+            </div>
+        </td>
+        <td class="label">Total Ope. Gravadas</td>
+        <td>{{currencySymbol}} {{mtoOperGravadas}}</td>
+    </tr>
+    <tr>
+        <td class="label">Total Ope. Inafectadas</td>
+        <td>{{currencySymbol}} {{mtoOperInafectas}}</td>
+    </tr>
+    <tr>
+        <td class="label">Total Ope. Exoneradas</td>
+        <td>{{currencySymbol}} {{mtoOperExoneradas}}</td>
+    </tr>
+    <tr>
+        <td class="label">Total Descuentos</td>
+        <td>{{currencySymbol}} 0.00</td>
+    </tr>
+    <tr>
+        <td class="label">Total IGV</td>
+        <td>{{currencySymbol}} {{mtoIgv}}</td>
+    </tr>
+    <tr>
+        <td class="label">Total ISC</td>
+        <td>{{currencySymbol}} 0.00</td>
+    </tr>
+    <tr>
+        <td class="label resaltado">TOTAL A PAGAR</td>
+        <td class="resaltado">{{currencySymbol}} {{mtoImpVenta}}</td>
+    </tr>
+</table>

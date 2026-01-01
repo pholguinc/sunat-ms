@@ -1,0 +1,26 @@
+export class InvoiceEntity {
+    constructor(
+        public readonly id: string,
+        public readonly companyId: string,
+        public readonly branchId: string,
+        public readonly tipoDocumento: string,
+        public readonly fechaEmision: Date,
+        public readonly fechaVencimiento: Date | null,
+        public readonly moneda: string,
+        public readonly formaPagoTipo: string,
+        public readonly valorVenta: number,
+        public readonly mtoOperGravadas: number,
+        public readonly mtoIgv: number,
+        public readonly totalImpuestos: number,
+        public readonly subTotal: number,
+        public readonly mtoImpVenta: number,
+        public readonly detalles: any,
+        public readonly customerId: string,
+        public readonly estadoSunat: string,
+        public readonly respuestaSunat: string | null,
+        public readonly codigoHash: string | null,
+        public readonly createdAt: Date,
+        public readonly serie: string | null,
+        public readonly correlative: number | null,
+    ) { }
+}
