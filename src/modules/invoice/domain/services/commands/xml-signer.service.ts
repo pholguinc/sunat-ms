@@ -9,20 +9,42 @@ export class XmlSignerService {
     certificateBuffer: Buffer,
     password: string,
   ): Promise<string> {
-    const p12Asn1 = forge.asn1.fromDer(certificateBuffer.toString('binary'));
-    const p12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, password);
-
     let privateKey: string | null = null;
     let certificate: string | null = null;
 
-    p12.safeContents.forEach((safeContent: any) => {
-      safeContent.safeBags.forEach((bag: any) => {
-        if (bag.type === forge.pki.oids.pkcs8ShroudedKeyBag && !privateKey)
-          privateKey = forge.pki.privateKeyToPem(bag.key);
-        if (bag.type === forge.pki.oids.certBag && !certificate)
-          certificate = forge.pki.certificateToPem(bag.cert);
+    const content = certificateBuffer.toString('utf8');
+    const isPem = content.includes('-----BEGIN');
+
+    if (isPem) {
+      // PEM Format: The content itself is already the key and cert (concatenated or single file)
+      // We can just use the content if it has both, or try to split.
+      // Our convertPfxToPem utility saves "KEY\nCERT".
+
+      // Naive extraction or just passing full content if node-forge/xml-crypto can handle it?
+      // signed-xml expects 'privateKey' and 'publicCert' as PEM strings.
+
+      // Extract Private Key
+      const keyMatch = content.match(/-----BEGIN (?:RSA )?PRIVATE KEY-----[\s\S]*?-----END (?:RSA )?PRIVATE KEY-----/);
+      if (keyMatch) privateKey = keyMatch[0];
+
+      // Extract Certificate
+      const certMatch = content.match(/-----BEGIN CERTIFICATE-----[\s\S]*?-----END CERTIFICATE-----/);
+      if (certMatch) certificate = certMatch[0];
+
+    } else {
+      // PFX Format (Legacy)
+      const p12Asn1 = forge.asn1.fromDer(certificateBuffer.toString('binary'));
+      const p12 = forge.pkcs12.pkcs12FromAsn1(p12Asn1, password);
+
+      p12.safeContents.forEach((safeContent: any) => {
+        safeContent.safeBags.forEach((bag: any) => {
+          if (bag.type === forge.pki.oids.pkcs8ShroudedKeyBag && !privateKey)
+            privateKey = forge.pki.privateKeyToPem(bag.key);
+          if (bag.type === forge.pki.oids.certBag && !certificate)
+            certificate = forge.pki.certificateToPem(bag.cert);
+        });
       });
-    });
+    }
 
     if (!privateKey || !certificate) {
       throw new Error('No se pudo extraer certificado o clave privada');

@@ -30,7 +30,7 @@ export class CompanyEntity {
     correo: string;
     telefono: string;
     certificado: string; // Base64 content
-    claveCertificado: string; // Typically encrypted
+    claveCertificado: string | null; // Typically encrypted or null if PEM
     usuarioSecundarioProduccion: string;
     claveUsuarioSecundarioProduccion: string;
     esProduccion: boolean;

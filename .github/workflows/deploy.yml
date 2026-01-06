@@ -1,0 +1,63 @@
+name: Deploy NestJS Backend to Remote Server
+
+on:
+    push:
+        branches:
+            - master
+
+jobs:
+    deploy-backend:
+        runs-on: ubuntu-latest
+
+        steps:
+            - name: 📥 Checkout repository
+              uses: actions/checkout@v4
+
+            - name: ⚙️ Set up SSH
+              run: |
+                  set -e
+                  echo "🔐 Guardando clave privada en ~/.ssh/id_rsa"
+                  mkdir -p ~/.ssh
+                  echo "${SSH_PRIVATE_KEY}" | sed 's/\\n/\n/g' > ~/.ssh/id_rsa
+                  chmod 600 ~/.ssh/id_rsa
+
+                  echo "📡 Agregando host remoto a known_hosts (puerto 22)"
+                  ssh-keyscan -p 22 -H "${SSH_HOST}" >> ~/.ssh/known_hosts
+
+                  echo -e "Host *\n\tStrictHostKeyChecking no\n" > ~/.ssh/config
+              env:
+                  SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+                  SSH_HOST: ${{ secrets.SSH_HOST }}
+
+            - name: 🧹 Clean remote directory
+              run: |
+                  echo "🧹 Limpiando /srv/api-peru.pcnetfs.moe/api-sunat en servidor remoto"
+                  ssh -p 22 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "rm -rf /srv/api-peru.pcnetfs.moe/api-sunat/* || true"
+
+            - name: 📁 Create remote directory
+              run: |
+                  ssh -p 22 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "mkdir -p /srv/api-peru.pcnetfs.moe/api-sunat"
+
+            - name: 📤 Upload project files
+              run: |
+                  echo "📤 Subiendo archivos al servidor"
+                  scp -P 22 -r . "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST}}:/srv/api-peru.pcnetfs.moe/api-sunat/"
+
+            - name: 🔐 Set permissions
+              run: |
+                  echo "${SSH_PASS}" | head -c 5 && echo "*****"
+                  ssh -p 22 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" \
+                    "echo '${SSH_PASS}' | sudo -S chmod -R u+rwX /srv/api-peru.pcnetfs.moe/api-sunat"
+              env:
+                  SSH_PASS: ${{ secrets.SSH_PASS }}
+
+            - name: 🐳 Docker Compose Deploy
+              run: |
+                  echo "🚀 Desplegando con Docker Compose en servidor remoto"
+                  ssh -p 22 "${{ secrets.SSH_USERNAME }}@${{ secrets.SSH_HOST }}" "
+                    cd /srv/api-peru.pcnetfs.moe/api-sunat &&
+                    echo '${SSH_PASS}' | sudo -S docker compose down &&
+                    echo '${SSH_PASS}' | sudo -S docker compose up --build -d
+                  "1
+              env:
+                  SSH_PASS: ${{ secrets.SSH_PASS }}

@@ -17,7 +17,7 @@ import { CompanyFindAllUseCase } from '../../application/use-cases/queries/compa
 import { CompanyFindByIdUseCase } from '../../application/use-cases/queries/company-find-by-id.use-case';
 import { CompanyUpdateUseCase } from '../../application/use-cases/commands/company-update.use-case';
 import { UpdateCompanyRequestDto } from '../../application/dtos/requests/update-compnay-request.dto';
-import { AuthGuard } from 'src/modules/auth/guards/auth.guard';
+import { AuthGuard } from 'src/modules/auth/infrastructure/guards/auth.guard';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { extname } from 'path';
 import { diskStorage } from 'multer';

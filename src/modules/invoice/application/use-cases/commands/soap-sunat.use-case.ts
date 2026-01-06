@@ -99,8 +99,10 @@ export class SendToSunatUseCase {
       }
 
       console.log('certificadoREQUEST', request.branch?.company?.certificado);
-      const certificateBuffer = Buffer.from(request.branch.company.certificado, 'base64');
-      const password = decryptPassword(request.branch.company.claveCertificado);
+      const certContent = request.branch.company.certificado;
+      const isPem = certContent.includes('-----BEGIN');
+      const certificateBuffer = Buffer.from(certContent, isPem ? 'utf8' : 'base64');
+      const password = request.branch.company.claveCertificado;
 
       signedXML = await this.xmlSigner.sign(
         xml,

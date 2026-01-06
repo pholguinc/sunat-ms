@@ -8,4 +8,12 @@ export class SunatCompanyEntity {
     departamento: string;
     provincia: string;
     distrito: string;
+    esAgenteRetencion: boolean;
+    esBuenContribuyente: boolean;
+    tipo: string;
+    actividadEconomica: string;
+    numeroTrabajadores: string;
+    tipoFacturacion: string;
+    tipoContabilidad: string;
+    comercioExterior: string;
 }

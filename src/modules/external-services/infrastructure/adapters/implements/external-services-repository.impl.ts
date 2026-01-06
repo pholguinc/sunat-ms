@@ -26,7 +26,13 @@ export class ExternalServicesRepositoryImpl implements ExternalServicesRepositor
             })
             .pipe(
                 map((response) => {
-                    return response.data as ReniecPersonEntity;
+                    const data = response.data;
+                    return {
+                        dni: data.document_number,
+                        nombres: data.first_name,
+                        apellidoPaterno: data.first_last_name,
+                        apellidoMaterno: data.second_last_name,
+                    } as ReniecPersonEntity;
                 }),
                 catchError((error) => {
                     return throwError(
@@ -67,6 +73,14 @@ export class ExternalServicesRepositoryImpl implements ExternalServicesRepositor
                         departamento: data.departamento,
                         provincia: data.provincia,
                         distrito: data.distrito,
+                        esAgenteRetencion: data.es_agente_retencion,
+                        esBuenContribuyente: data.es_buen_contribuyente,
+                        tipo: data.tipo,
+                        actividadEconomica: data.actividad_economica,
+                        numeroTrabajadores: data.numero_trabajadores,
+                        tipoFacturacion: data.tipo_facturacion,
+                        tipoContabilidad: data.tipo_contabilidad,
+                        comercioExterior: data.comercio_exterior,
                     } as SunatCompanyEntity;
                 }),
                 catchError((error) => {

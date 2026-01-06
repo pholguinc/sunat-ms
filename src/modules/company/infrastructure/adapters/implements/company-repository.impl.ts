@@ -5,8 +5,10 @@ import { Company } from "@prisma/client";
 import { CompanyPaginatedResult, CompanyRepositoryPort } from "../ports/company-repository.port";
 import { UpdateCompanyRequestDto } from "../../../application/dtos/requests/update-compnay-request.dto";
 import { CompanyEntity } from "../../../domain/entities/company.entity";
-import { encryptPassword } from "src/utils/functions.utils";
 import { CompanyFactory } from "../../../domain/factories/company.factory";
+
+import { convertPfxToPem } from "src/utils/certificate.utils";
+import { encryptPassword } from "src/utils/functions.utils";
 
 @Injectable()
 export class CompanyRepositoryImpl implements CompanyRepositoryPort {
@@ -16,7 +18,14 @@ export class CompanyRepositoryImpl implements CompanyRepositoryPort {
     request: CreateCompanyRequestDto,
     certificadoBase64: string,
   ): Promise<CompanyEntity> {
-    const encryptedClave = encryptPassword(request.claveCertificado);
+
+
+    let certPem = '';
+    try {
+      certPem = convertPfxToPem(certificadoBase64, request.claveCertificado);
+    } catch (e) {
+      throw new Error('Error al procesar el certificado digital. Verifique la contraseña y el archivo.');
+    }
 
     // Convertir campos booleanos a booleanos reales
     const esAgenteRetencion = request.esAgenteRetencion === true;
@@ -29,8 +38,8 @@ export class CompanyRepositoryImpl implements CompanyRepositoryPort {
         esAgenteRetencion,
         esBuenContribuyente,
         esProduccion,
-        certificado: certificadoBase64,
-        claveCertificado: encryptedClave,
+        certificado: certPem,
+        claveCertificado: encryptPassword(request.claveCertificado)
       },
     });
 
@@ -44,7 +53,6 @@ export class CompanyRepositoryImpl implements CompanyRepositoryPort {
   ): Promise<CompanyPaginatedResult> {
     const skip = (page - 1) * limit;
 
-    // Si search es null o vacío, no aplica filtro
     const where = search
       ? {
         numeroDocumento: {
@@ -80,9 +88,21 @@ export class CompanyRepositoryImpl implements CompanyRepositoryPort {
   }
 
   async update(id: string, request: UpdateCompanyRequestDto): Promise<CompanyEntity> {
+    const data: any = { ...request };
+
+    if (request.certificado && request.claveCertificado) {
+      try {
+        const certPem = convertPfxToPem(request.certificado, request.claveCertificado);
+        data.certificado = certPem;
+        // claveCertificado is already in data (plain text)
+      } catch (e) {
+        throw new Error('Error al procesar el certificado digital en actualización.');
+      }
+    }
+
     const result = await this.prisma.company.update({
       where: { id },
-      data: request,
+      data: data,
     });
     return CompanyFactory.createFromPrisma(result);
   }

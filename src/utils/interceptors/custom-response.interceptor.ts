@@ -105,11 +105,20 @@ export class CustomResponseInterceptor implements NestInterceptor {
           payload = { message: err.message };
         }
 
+        // Clean up payload to avoid redundancy
+        // If payload is standard nestjs error object { message, error, statusCode }, just use it directly
+        // Instead of nesting it inside "data"
+
+        if (payload && typeof payload === 'object') {
+          delete payload.statusCode;
+        }
+
         return throwError(() => new HttpException(
           {
             statusCode,
-            message: 'Error',
-            data: payload,
+            message: payload?.message || 'Error',
+            error: payload?.error || null,
+            data: (Object.keys(payload || {}).length > 2 || (Array.isArray(payload?.message))) ? payload : null,
           },
           statusCode,
         ));

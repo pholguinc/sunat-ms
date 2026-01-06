@@ -27,15 +27,15 @@ export class UpdateCompanyRequestDto {
   @IsOptional()
   ubigeo?: string;
 
-  @ApiProperty({ example: '/uploads/cert.pfx', description: 'Ruta del certificado digital (Legacy)' })
+  @ApiProperty({ example: 'BASE64_CONTENT...', description: 'Contenido del certificado digital (Base64)', required: false })
   @IsString()
-  @IsNotEmpty()
-  certificadoPath: string;
+  @IsOptional()
+  certificado?: string;
 
-  @ApiProperty({ example: 'password123', description: 'Contraseña del certificado' })
+  @ApiProperty({ example: 'password123', description: 'Contraseña del certificado', required: false })
   @IsString()
-  @IsNotEmpty()
-  certificadoPassword: string;
+  @IsOptional()
+  claveCertificado?: string;
 
   @ApiProperty({ example: 'MODDATOS', description: 'Usuario SOL' })
   @IsString()

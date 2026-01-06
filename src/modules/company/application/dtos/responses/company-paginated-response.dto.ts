@@ -2,7 +2,7 @@ import { ApiProperty } from "@nestjs/swagger";
 import { CompanyAllResponseDto } from "./company-all-response.dto";
 
 
-export class CompanyPaginatedResponseDto {
+export class InvoicePaginatedResponseDto {
   @ApiProperty({ type: [CompanyAllResponseDto] })
   items: CompanyAllResponseDto[];
 

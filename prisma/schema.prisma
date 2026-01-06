@@ -74,25 +74,46 @@ model Company {
   createdAt DateTime  @default(now()) // Fecha de creación
   updatedAt DateTime? // Fecha de actualización
 
-  invoices Invoice[] // Relación con facturas
-  Branch   Branch[]
+  invoices             Invoice[] // Relación con facturas
+  Branch               Branch[]
+  systemConfigurations SystemConfiguration[]
 
   @@map("companies") // Nombre real de la tabla en PostgreSQL
 }
 
-model Branch {
-  id        String           @id @default(uuid())
-  name      String           @unique
-  address   String
-  phone     String
-  email     String
-  company   Company          @relation(fields: [companyId], references: [id])
+model SystemConfiguration {
+  id         String  @id @default(uuid())
+  logoUrl    String?
+  faviconUrl String?
+
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
   companyId String
-  isActive  Boolean          @default(false)
-  createdAt DateTime         @default(now())
+
+  branch   Branch @relation(fields: [branchId], references: [id])
+  branchId String @unique
+
+  createdAt DateTime  @default(now())
   updatedAt DateTime?
-  series    DocumentSeries[]
-  invoices  Invoice[]
+
+  @@map("system_configurations")
+}
+
+model Branch {
+  id                  String               @id @default(uuid())
+  name                String               @unique
+  address             String
+  phone               String
+  email               String
+  company             Company              @relation(fields: [companyId], references: [id])
+  companyId           String
+  isActive            Boolean              @default(false)
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime?
+  series              DocumentSeries[]
+  invoices            Invoice[]
+  roles               Role[]
+  users               User[]
+  systemConfiguration SystemConfiguration?
 
   @@map("branches")
 }
@@ -240,14 +261,98 @@ model InvoiceFee {
   @@map("invoice_fees")
 }
 
+model VoidedReasons {
+  id                    String    @id @default(uuid())
+  codigo                String    @unique @db.VarChar(30) // Código único del motivo
+  nombre                String    @unique @db.VarChar(100) // Nombre corto del motivo
+  descripcion           String    @db.Text // Descripción detallada del motivo
+  ejemplo               String?   @db.Text // Ejemplo de cómo redactar el motivo
+  categoria             String    @db.VarChar(50) // Categoría: ERROR_DATOS, ERROR_CALCULO, OPERACION, etc.
+  requiereJustificacion Boolean   @default(false) // Si requiere justificación adicional
+  activo                Boolean   @default(true) // Si el motivo está activo
+  orden                 Int       @default(0) // Orden de visualización
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime?
+
+  @@map("voided_reasons")
+}
+
 model User {
   id        String    @id @default(uuid())
   username  String    @unique
+  name      String
+  lastName  String
+  email     String    @unique
   password  String
+  isActive  Boolean   @default(true)
   createdAt DateTime  @default(now())
   updatedAt DateTime?
 
+  branch   Branch @relation(fields: [branchId], references: [id])
+  branchId String
+  role     Role   @relation(fields: [roleId], references: [id])
+  roleId   String
+
   @@map("users")
+}
+
+model Role {
+  id          String  @id @default(uuid())
+  name        String
+  description String
+  isActive    Boolean @default(true)
+  branchId    String
+
+  branch Branch @relation(fields: [branchId], references: [id])
+
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime?
+  rolePermissions RolePermission[]
+  users           User[]
+
+  @@unique([name, branchId])
+  @@map("roles")
+}
+
+model Module {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  isActive Boolean @default(true)
+
+  permissions Permission[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+
+  @@map("modules")
+}
+
+model Permission {
+  id       String  @id @default(uuid())
+  name     String  @unique
+  slug     String  @unique
+  isActive Boolean @default(true)
+  module   Module  @relation(fields: [moduleId], references: [id])
+  moduleId String
+
+  roles RolePermission[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime?
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  id           String     @id @default(uuid())
+  role         Role       @relation(fields: [roleId], references: [id])
+  roleId       String
+  permission   Permission @relation(fields: [permissionId], references: [id])
+  permissionId String
+  assignedAt   DateTime   @default(now())
+
+  @@unique([roleId, permissionId])
+  @@map("role_permissions")
 }
 
 model TypeAffection {

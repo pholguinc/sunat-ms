@@ -6,6 +6,8 @@ import { SeriesRepositoryImpl } from '../adapters/implements/series-repository.i
 import { SeriesController } from '../controllers/series.controller';
 import { BranchesRepositoryPort } from 'src/modules/branches/infrastructure/adapters/ports/branches-repository.port';
 import { BranchesRepositoryImpl } from 'src/modules/branches/infrastructure/adapters/implements/branches-repository.impl';
+import { SeriesFindAllUseCase } from '../../application/use-cases/queries/series-find-all.use-case';
+import { SeriesFindAllService } from '../../domain/services/queries/series-find-all.service';
 
 @Module({
   imports: [],
@@ -13,6 +15,8 @@ import { BranchesRepositoryImpl } from 'src/modules/branches/infrastructure/adap
   providers: [
     SeriesCreateService,
     SeriesCreateUseCase,
+    SeriesFindAllService,
+    SeriesFindAllUseCase,
     {
       provide: SeriesRepositoryPort,
       useClass: SeriesRepositoryImpl,
@@ -23,4 +27,4 @@ import { BranchesRepositoryImpl } from 'src/modules/branches/infrastructure/adap
     },
   ],
 })
-export class SeriesModule {}
+export class SeriesModule { }

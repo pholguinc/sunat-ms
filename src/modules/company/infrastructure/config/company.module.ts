@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { CompanyController } from '../controllers/company.controller';
-import { AuthModule } from '../../../auth/auth.module';
+import { AuthModule } from 'src/modules/auth/infrastructure/config/auth.module';
 import { HttpModule } from '@nestjs/axios';
 import { CompanyCreateUseCase } from '../../application/use-cases/commands/company-create.use-case';
 import { CompanyFindAllUseCase } from '../../application/use-cases/queries/company-find-all.use-case';

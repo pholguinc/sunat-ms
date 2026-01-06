@@ -323,6 +323,78 @@ export class UBLXMLSerializer {
     return root.end({ prettyPrint: true });
   }
 
+  static toDebitNoteXML(debitNote: any): string {
+    const root: XMLBuilder = create({ version: '1.0', encoding: 'UTF-8' }).ele(
+      'DebitNote',
+      {
+        xmlns: 'urn:oasis:names:specification:ubl:schema:xsd:DebitNote-2',
+        'xmlns:cac': this.NAMESPACES.cac,
+        'xmlns:cbc': this.NAMESPACES.cbc,
+        'xmlns:ext': this.NAMESPACES.ext,
+        'xmlns:xsi': this.NAMESPACES.xsi,
+      },
+    );
+
+    // Extensiones
+    if (debitNote.UBLExtensions)
+      this.appendExtensions(root, debitNote.UBLExtensions);
+
+    // Elementos básicos
+    this.appendBasicElement(root, 'cbc:UBLVersionID', debitNote.UBLVersionID);
+    this.appendBasicElement(root, 'cbc:CustomizationID', debitNote.CustomizationID);
+    this.appendBasicElement(root, 'cbc:ID', debitNote.ID, false);
+    this.appendBasicElement(root, 'cbc:IssueDate', debitNote.IssueDate, false);
+    this.appendBasicElement(root, 'cbc:IssueTime', debitNote.IssueTime, false);
+
+    // Note (leyendas)
+    if (debitNote.note) {
+      debitNote.note.forEach(n => this.appendBasicElement(root, 'cbc:Note', n));
+    }
+
+    this.appendBasicElement(root, 'cbc:DocumentCurrencyCode', debitNote.DocumentCurrencyCode);
+
+    // Discrepancy Response
+    if (debitNote.DiscrepancyResponse) {
+      debitNote.DiscrepancyResponse.forEach(dr =>
+        this.appendComplexElement(root, 'cac:DiscrepancyResponse', dr)
+      );
+    }
+
+    // Billing Reference
+    if (debitNote.BillingReference) {
+      debitNote.BillingReference.forEach(br =>
+        this.appendComplexElement(root, 'cac:BillingReference', br)
+      );
+    }
+
+    // Signatures
+    if (debitNote.Signature) {
+      debitNote.Signature.forEach((sig) =>
+        this.appendComplexElement(root, 'cac:Signature', sig),
+      );
+    }
+
+    // Supplier & Customer
+    this.appendComplexElement(root, 'cac:AccountingSupplierParty', debitNote.AccountingSupplierParty, true);
+    this.appendComplexElement(root, 'cac:AccountingCustomerParty', debitNote.AccountingCustomerParty, true);
+
+    // Totals
+    if (debitNote.TaxTotal) {
+      debitNote.TaxTotal.forEach(tt => this.appendComplexElement(root, 'cac:TaxTotal', tt));
+    }
+
+    this.appendComplexElement(root, 'cac:RequestedMonetaryTotal', debitNote.RequestedMonetaryTotal, true);
+
+    // Lines
+    if (debitNote.DebitNoteLine) {
+      debitNote.DebitNoteLine.forEach(line =>
+        this.appendComplexElement(root, 'cac:DebitNoteLine', line)
+      );
+    }
+
+    return root.end({ prettyPrint: true });
+  }
+
   private static appendExtensions(parent: XMLBuilder, extensions: any): void {
     const extEl = parent.ele('ext:UBLExtensions');
     const extList = extensions.ublextension || extensions.UBLExtension;
@@ -506,6 +578,10 @@ export class UBLXMLSerializer {
     sellersitemidentification: 'SellersItemIdentification',
     item: 'Item',
     description: 'Description',
+    // Debit Note Specifics
+    debitedquantity: 'DebitedQuantity',
+    requestedmonetarytotal: 'RequestedMonetaryTotal',
+    payableamount: 'PayableAmount',
   };
 
   private static pascalCase(str: string): string {

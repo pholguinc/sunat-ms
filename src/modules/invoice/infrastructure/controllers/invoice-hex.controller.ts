@@ -5,7 +5,7 @@ import { HttpService } from '@nestjs/axios';
 import { InvoiceCreateRequestDto } from '../../application/dtos/requests/invoice-create-request.dto';
 import { BillCreateRequestDto } from '../../application/dtos/requests/bill-create-request.dto';
 import { BillCreateUseCase } from '../../application/use-cases/commands/bills/bill-create.use-case';
-import { AuthGuard } from 'src/modules/auth/guards/auth.guard';
+import { AuthGuard } from 'src/modules/auth/infrastructure/guards/auth.guard';
 import { InvoiceCreateUseCase } from '../../application/use-cases/commands/invoices/invoice-create.use-case';
 import { DocumentNumber } from '../../domain/value-objects/document-number.vo';
 import { InvoiceRepositoryPort } from '../../infrastructure/adapters/ports/invoice-hex-repository.port';
@@ -19,13 +19,18 @@ import { XmlGeneratorRequestDto } from '../../application/dtos/requests/xml-gene
 import { CustomResponseInterceptor } from 'src/utils/interceptors/custom-response.interceptor';
 import { CreditNoteCreateRequestDto } from '../../application/dtos/requests/credit-note-request.dto';
 import { CreditNoteCreateUseCase } from '../../application/use-cases/commands/credit-note/credit-note-create.use-case';
+import { DebitNoteCreateRequestDto } from '../../application/dtos/requests/debit-note-request.dto';
+import { DebitNoteCreateUseCase } from '../../application/use-cases/commands/debit-note/debit-note-create.use-case';
 import { ApiErrorResponses, ApiSuccessResponse } from 'src/utils/decorators/api-swagger.decorator';
 import { InvoiceCreateResponseDto } from '../../application/dtos/responses/invoice-create-response.dto';
 import { SendSunatResponseDto } from '../../application/dtos/responses/send-sunat-response.dto';
+import { RequirePermissions } from 'src/modules/auth/infrastructure/decorators/require-permissions.decorator';
+
+import { PermissionsGuard } from 'src/modules/auth/infrastructure/guards/permissions.guard';
 
 @ApiTags('Facturación Electrónica SUNAT')
 @Controller('sunat-invoices')
-// @UseGuards(AuthGuard)
+@UseGuards(AuthGuard, PermissionsGuard)
 export class InvoiceHexController {
   constructor(
     private readonly invoiceCreateUseCase: InvoiceCreateUseCase,
@@ -37,9 +42,11 @@ export class InvoiceHexController {
     private readonly xmlDownloadUseCase: XmlDownloadUseCase,
     private readonly cdrDownloadUseCase: CdrDownloadUseCase,
     private readonly creditNoteCreateUseCase: CreditNoteCreateUseCase,
+    private readonly debitNoteCreateUseCase: DebitNoteCreateUseCase,
   ) { }
 
   @Post()
+  @RequirePermissions('invoice.create')
   @ApiOperation({ summary: 'Crear factura electrónica' })
   @ApiSuccessResponse(HttpStatus.CREATED, 'Factura creada exitosamente', InvoiceCreateResponseDto)
   @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.CONFLICT, HttpStatus.INTERNAL_SERVER_ERROR)
@@ -612,6 +619,118 @@ export class InvoiceHexController {
   })
   async createCreditNote(@Body() dto: CreditNoteCreateRequestDto) {
     const result = await this.creditNoteCreateUseCase.execute(dto);
+    return result;
+  }
+
+  @Post('debit-note')
+  @ApiOperation({ summary: 'Crear nota de débito electrónica' })
+  @ApiSuccessResponse(HttpStatus.CREATED, 'Nota de débito creada exitosamente', InvoiceCreateResponseDto)
+  @ApiErrorResponses(HttpStatus.BAD_REQUEST, HttpStatus.CONFLICT, HttpStatus.INTERNAL_SERVER_ERROR)
+  @ApiBody({
+    type: DebitNoteCreateRequestDto,
+    description: 'Creación de nota de débito',
+    examples: {
+      notaDebitoBasica: {
+        summary: 'Nota de Débito - Intereses por mora',
+        description: 'Nota de débito por cobro de intereses',
+        value: {
+          companyId: "company-uuid-123",
+          branchId: "branch-uuid-456",
+          receiptTypeId: "receipt-type-uuid-789",
+          paymentTerm: "CONTADO",
+          operationType: "0101",
+          tipo_doc_afectado: "01",
+          num_doc_afectado: "F001-00000123",
+          cod_motivo: "01",
+          des_motivo: "Intereses por mora",
+          customer: {
+            documentType: "6",
+            documentNumber: "20123456789",
+            name: "EMPRESA CLIENTE SAC",
+            address: "Av. Los Olivos 123",
+            email: "cliente@empresa.com"
+          },
+          sale: {
+            currency: "PEN",
+            subtotal: 50.00,
+            valor_igv: 18,
+            total_igv: 9.00,
+            total: 59.00,
+            total_descuento: 0,
+            total_gravada: 50.00,
+            total_exonerada: 0,
+            total_inafecta: 0,
+            total_gratuita: 0
+          },
+          items: [
+            {
+              codigo_producto: "INT001",
+              producto: "Intereses por mora",
+              cantidad: "1",
+              unidad: "ZZ",
+              mtoPrecioUnitario: "59.00",
+              mtoValorUnitario: "50.00",
+              mtoIgv: "9.00",
+              tipo_afectacion_igv: "10"
+            }
+          ]
+        }
+      },
+      notaDebitoPenalidad: {
+        summary: 'Nota de Débito - Penalidad',
+        description: 'Nota de débito por penalidad contractual',
+        value: {
+          companyId: "company-uuid-123",
+          branchId: "branch-uuid-456",
+          receiptTypeId: "receipt-type-uuid-789",
+          paymentTerm: "CONTADO",
+          operationType: "0101",
+          relatedDocument: {
+            documentType: "01",
+            documentNumber: "F001-00000456"
+          },
+          discrepancyResponse: {
+            referenceID: "F001-00000456",
+            responseCode: "02",
+            description: "Penalidad por incumplimiento de contrato"
+          },
+          customer: {
+            documentType: "6",
+            documentNumber: "20987654321",
+            name: "CORPORACION ABC SAC",
+            address: "Jr. Comercio 456",
+            email: "ventas@corporacionabc.com"
+          },
+          sale: {
+            currency: "PEN",
+            subtotal: 100.00,
+            valor_igv: 18,
+            total_igv: 18.00,
+            total: 118.00,
+            total_descuento: 0,
+            total_gravada: 100.00,
+            total_exonerada: 0,
+            total_inafecta: 0,
+            total_gratuita: 0
+          },
+          items: [
+            {
+              codigo_producto: "PEN001",
+              producto: "Penalidad por incumplimiento",
+              cantidad: "1",
+              unidad: "ZZ",
+              mtoPrecioUnitario: "118.00",
+              mtoValorUnitario: "100.00",
+              mtoIgv: "18.00",
+              tipo_afectacion_igv: "10"
+            }
+          ]
+        }
+      }
+    }
+  })
+  async createDebitNote(@Body() dto: DebitNoteCreateRequestDto) {
+    const result = await this.debitNoteCreateUseCase.execute(dto);
     return result;
   }
 
